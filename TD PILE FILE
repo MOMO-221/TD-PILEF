@@ -1,0 +1,144 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+
+typedef struct Element {
+    int v;
+    struct Element *suiv;
+} Element;
+
+typedef struct {
+    Element *sommet;
+} Pile;
+
+Pile* creerPile() {
+    Pile *p = malloc(sizeof(Pile));
+    p->sommet = NULL;
+    return p;
+}
+
+/* Exo 1 :  */
+void empiler(Pile *pile, int x) {
+    Element *n = malloc(sizeof(Element));
+    n->v = x;
+    n->suiv = pile->sommet;
+    pile->sommet = n;
+}
+
+/* dépiler */
+int depiler(Pile *p) {
+    if (!p->sommet) return -1;
+    Element *tmp = p->sommet;
+    int val = tmp->v;
+    p->sommet = tmp->suiv;
+    free(tmp);
+    return val;
+}
+
+/* afficher pile */
+void afficher(Pile *p) {
+    Element *e = p->sommet;
+    while (e) { printf("%d ", e->v); e = e->suiv; }
+    printf("\n");
+}
+
+/* Exo 1.2 : */
+int taillePile(Pile *p) {
+    int t = 0;
+    Element *e = p->sommet;
+    while (e) { t++; e = e->suiv; }
+    return t;
+}
+
+
+
+Pile* inverser(Pile *p) {
+    Pile *tmp = creerPile();
+    while (p->sommet) empiler(tmp, depiler(p));
+    return tmp;
+}
+
+int parenthesesOK(char *s) {
+    Pile *p = creerPile();
+    for (int i=0; s[i]; i++) {
+        if (s[i]=='(') empiler(p, '(');
+        else if (s[i]==')') {
+            if (depiler(p)!='(') return 0;
+        }
+    }
+    return p->sommet==NULL;
+}
+
+/*EXO 2 : ALGORITHMIQUES */
+
+Pile* inverserPile(Pile *p) {
+    Pile *tmp = newP();
+    while (p->s != NULL)
+        emp(tmp, dep(p));
+    return tmp;
+}
+
+
+void enBinaire(int n) {
+    Pile *p = newP();
+    while (n > 0) {
+        emp(p, n % 2);
+        n /= 2;
+    }
+    affP(p);
+}
+
+/*EXO 4 : FILE */
+
+typedef struct {
+    int tab[10];
+    int d, f;
+} FileCirc;
+
+void initCirc(FileCirc *c) {
+    c->d = c->f = 0;
+}
+
+void enfCirc(FileCirc *c, int x) {
+    c->tab[c->f] = x;
+    c->f = (c->f + 1) % 10;
+}
+
+int defCirc(FileCirc *c) {
+    int v = c->tab[c->d];
+    c->d = (c->d + 1) % 10;
+    return v;
+}
+
+void servirClient(Fcli *fc) {
+    if (!fc->d) return;
+    C *t = fc->d;
+    printf("Servir : %s %s\n", t->c.pre, t->c.nom);
+    fc->d = t->suiv;
+    if (!fc->d) fc->f = NULL;
+    free(t);
+}
+
+void afficherClients(Fcli *fc) {
+    for (C *n = fc->d; n; n = n->suiv)
+        printf("%d %s %s %.2f\n", n->c.num, n->c.nom, n->c.pre, n->c.solde);
+}
+
+
+
+
+
+
+int main() {
+
+    Pile *p = creerPile();
+    empiler(p, 5);
+    empiler(p, 7);
+    empiler(p, 2);
+
+    afficher(p);
+
+    printf("taille = %d\n", taillePile(p));
+
+    return 0;
+}
